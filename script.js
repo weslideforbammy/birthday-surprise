@@ -21,7 +21,7 @@
   };
 
   // Put the audio file path here (e.g. 'music/song.mp3'). Empty = no music, toggle hidden.
-  const MUSIC_SRC = 'Happy Birthday (Orchestral Version).mp4';
+  const MUSIC_SRC = './Happy Birthday (Orchestral Version).mp4';
 
   // Paragraphs are separated by a blank line. The LAST paragraph is styled as the handwritten signature.
   const LETTER_CONTENT = `My Princess,
