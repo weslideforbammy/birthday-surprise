@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D0C" />
+  <title>Happy 18th Birthday!</title>
+
+  <!-- Fonts: Google Fonts (free, open license) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Shared SVG sprite: gradients, spider lily, flame (used across pages) -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sponge" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFFFFF" />
+        <stop offset="1" stop-color="#E9E4DA" />
+      </linearGradient>
+      <linearGradient id="icing" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#D42A31" />
+        <stop offset=".55" stop-color="#B81D24" />
+        <stop offset="1" stop-color="#8C141A" />
+      </linearGradient>
+      <linearGradient id="sideShade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".2" />
+        <stop offset=".18" stop-color="#000" stop-opacity="0" />
+        <stop offset=".82" stop-color="#000" stop-opacity="0" />
+        <stop offset="1" stop-color="#000" stop-opacity=".26" />
+      </linearGradient>
+      <radialGradient id="flameOuter" cx="50%" cy="75%" r="65%">
+        <stop offset="0" stop-color="#FFE9A8" />
+        <stop offset=".55" stop-color="#F2A93B" />
+        <stop offset="1" stop-color="#B81D24" stop-opacity=".9" />
+      </radialGradient>
+      <radialGradient id="flameGlow">
+        <stop offset="0" stop-color="#FFC966" stop-opacity=".55" />
+        <stop offset="1" stop-color="#FFC966" stop-opacity="0" />
+      </radialGradient>
+
+      <!-- Flame (origin = flame base) -->
+      <g id="flame">
+        <circle cy="-12" r="20" fill="url(#flameGlow)" />
+        <path d="M0 0 C-6 -5 -6 -14 0 -24 C6 -14 6 -5 0 0Z" fill="url(#flameOuter)" />
+        <path d="M0 -1 C-2.5 -4 -2.5 -9 0 -14 C2.5 -9 2.5 -4 0 -1Z" fill="#FFF8E0" />
+      </g>
+
+      <!-- Spider lily (origin = base center) -->
+      <g id="lily" fill="none" stroke-linecap="round">
+        <g stroke="#B81D24" stroke-width="3.2">
+          <path d="M0 0 C-8 -12 -24 -18 -38 -12" />
+          <path d="M0 0 C-5 -18 -14 -30 -28 -36" />
+          <path d="M0 0 C5 -18 14 -30 28 -36" />
+          <path d="M0 0 C8 -12 24 -18 38 -12" />
+        </g>
+        <g stroke="#E0474D" stroke-width=".9" opacity=".5">
+          <path d="M0 0 C-8 -12 -24 -18 -38 -12" />
+          <path d="M0 0 C-5 -18 -14 -30 -28 -36" />
+          <path d="M0 0 C5 -18 14 -30 28 -36" />
+          <path d="M0 0 C8 -12 24 -18 38 -12" />
+        </g>
+        <g stroke="#8C141A" stroke-width="2.2">
+          <path d="M0 0 C-3 -12 -10 -22 -18 -26" />
+          <path d="M0 0 C3 -12 10 -22 18 -26" />
+        </g>
+        <g stroke="#D4AF37" stroke-width="1">
+          <path d="M0 0 C-10 -24 -30 -36 -46 -30" />
+          <path d="M0 0 C-6 -28 -22 -48 -36 -50" />
+          <path d="M0 0 C0 -30 4 -50 10 -58" />
+          <path d="M0 0 C6 -28 22 -48 36 -50" />
+          <path d="M0 0 C10 -24 30 -36 46 -30" />
+        </g>
+        <g fill="#D4AF37" stroke="none">
+          <circle cx="-46" cy="-30" r="1.8" />
+          <circle cx="-36" cy="-50" r="1.8" />
+          <circle cx="10" cy="-58" r="1.8" />
+          <circle cx="36" cy="-50" r="1.8" />
+          <circle cx="46" cy="-30" r="1.8" />
+        </g>
+        <circle r="3" fill="#8C141A" stroke="none" />
+      </g>
+    </defs>
+  </svg>
+
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main id="app">
+       <!-- ============ COSMOS (Page 4 fixed background) ============ -->
+    <div id="cosmos" class="cosmos" hidden aria-hidden="true">
+      <div class="cosmos__glow"></div>
+      <span id="sky-a" class="sky sky--a"></span>
+      <span id="sky-b" class="sky sky--b"></span>
+      <span id="sky-c" class="sky sky--c"></span>
+
+      <svg class="cosmos__const" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <g id="cnode"><circle r="6" fill="#D4AF37" fill-opacity=".18" /><circle r="1.9" fill="#D4AF37" /></g>
+        </defs>
+
+        <g style="--cd:1.6s">
+          <path class="cline" pathLength="1" d="M36 200 L76 168 L120 186 L150 146 L198 162 L226 134" />
+          <use class="cn" href="#cnode" x="36" y="200" /><use class="cn" href="#cnode" x="76" y="168" />
+          <use class="cn" href="#cnode" x="120" y="186" /><use class="cn" href="#cnode" x="150" y="146" />
+          <use class="cn" href="#cnode" x="198" y="162" /><use class="cn" href="#cnode" x="226" y="134" />
+        </g>
+        <g style="--cd:2.4s">
+          <path class="cline" pathLength="1" d="M352 300 L320 340 L338 392 L372 418 L344 462" />
+          <use class="cn" href="#cnode" x="352" y="300" /><use class="cn" href="#cnode" x="320" y="340" />
+          <use class="cn" href="#cnode" x="338" y="392" /><use class="cn" href="#cnode" x="372" y="418" />
+          <use class="cn" href="#cnode" x="344" y="462" />
+        </g>
+        <g style="--cd:3.2s">
+          <path class="cline" pathLength="1" d="M44 560 L88 530 L134 556 L118 610 L66 632" />
+          <use class="cn" href="#cnode" x="44" y="560" /><use class="cn" href="#cnode" x="88" y="530" />
+          <use class="cn" href="#cnode" x="134" y="556" /><use class="cn" href="#cnode" x="118" y="610" />
+          <use class="cn" href="#cnode" x="66" y="632" />
+        </g>
+        <!-- a tiny heart constellation -->
+        <g style="--cd:4s">
+          <path class="cline" pathLength="1" d="M340 650 L300 610 L296 580 L316 562 L340 582 L364 562 L384 580 L380 610 Z" />
+          <use class="cn" href="#cnode" x="340" y="650" /><use class="cn" href="#cnode" x="300" y="610" />
+          <use class="cn" href="#cnode" x="296" y="580" /><use class="cn" href="#cnode" x="316" y="562" />
+          <use class="cn" href="#cnode" x="340" y="582" /><use class="cn" href="#cnode" x="364" y="562" />
+          <use class="cn" href="#cnode" x="384" y="580" /><use class="cn" href="#cnode" x="380" y="610" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- ============ SCREEN 1: CAKE ============ -->
+    <section id="cake-screen" class="screen screen--cake" aria-labelledby="birthday-title">
+      <header class="hero-text">
+        <p class="eyebrow reveal" style="--rd:.1s">a little celebration</p>
+        <h1 id="birthday-title">Happy 18th Birthday</h1>
+        <p class="name reveal" style="--rd:1.3s">Michelle</p>
+      </header>
+
+      <div class="cake-stage reveal" style="--rd:.7s">
+        <div class="cake-glow" aria-hidden="true"></div>
+
+        <svg id="cake" class="cake" viewBox="0 0 320 352" role="img"
+             aria-label="A white birthday cake with crimson icing, five lit candles and crimson spider lilies">
+
+          <!-- Stand -->
+          <ellipse cx="160" cy="343" rx="108" ry="7" fill="#000" opacity=".45" />
+          <ellipse cx="160" cy="334" rx="68" ry="7" fill="#0F291E" stroke="#D4AF37" stroke-opacity=".5" stroke-width=".8" />
+          <path d="M149 312 L152 332 L168 332 L171 312 Z" fill="#163A2B" stroke="#D4AF37" stroke-opacity=".45" stroke-width=".7" />
+
+          <!-- Plate -->
+          <ellipse cx="160" cy="300" rx="150" ry="15" fill="#0F291E" stroke="#D4AF37" stroke-opacity=".55" stroke-width=".9" />
+          <ellipse cx="160" cy="299" rx="138" ry="10.5" fill="none" stroke="#D4AF37" stroke-opacity=".2" stroke-width=".6" />
+
+          <!-- Bottom tier -->
+          <rect x="30" y="206" width="260" height="90" rx="12" fill="url(#sponge)" stroke="#D4AF37" stroke-opacity=".35" stroke-width=".8" />
+          <rect x="30" y="206" width="260" height="90" rx="12" fill="url(#sideShade)" />
+          <g fill="#D4AF37" opacity=".75">
+            <path d="M52 262 l6 -3 l2 5 l-5 3z" />
+            <path d="M84 276 l5 -2 l2 4 l-5 2z" />
+            <path d="M240 258 l6 -2 l1 5 l-5 2z" />
+            <path d="M262 274 l5 -3 l3 4 l-5 3z" />
+            <path d="M226 280 l4 -2 l2 3 l-4 2z" />
+          </g>
+          <path d="M30 214 Q30 206 38 206 H282 Q290 206 290 214 V222
+                   Q280 238 270 222 Q260 238 250 222 Q240 238 230 222 Q220 238 210 222
+                   Q200 238 190 222 Q180 238 170 222 Q160 238 150 222 Q140 238 130 222
+                   Q120 238 110 222 Q100 238 90 222 Q80 238 70 222 Q60 238 50 222
+                   Q40 238 30 222 Z"
+                fill="url(#icing)" stroke="#D4AF37" stroke-opacity=".7" stroke-width=".9" />
+          <path d="M44 212 Q44 208.5 49 208.5 H270" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.3" stroke-linecap="round" />
+          <g class="pearls" fill="#D4AF37">
+            <circle cx="40" cy="233" r="1.9" /><circle cx="60" cy="233" r="1.9" />
+            <circle cx="80" cy="233" r="1.9" /><circle cx="100" cy="233" r="1.9" />
+            <circle cx="120" cy="233" r="1.9" /><circle cx="140" cy="233" r="1.9" />
+            <circle cx="160" cy="233" r="1.9" /><circle cx="180" cy="233" r="1.9" />
+            <circle cx="200" cy="233" r="1.9" /><circle cx="220" cy="233" r="1.9" />
+            <circle cx="240" cy="233" r="1.9" /><circle cx="260" cy="233" r="1.9" />
+            <circle cx="280" cy="233" r="1.9" />
+          </g>
+          <path d="M34 284 H286" stroke="#D4AF37" stroke-opacity=".45" stroke-width=".7" />
+
+          <!-- Top tier -->
+          <rect x="72" y="136" width="176" height="72" rx="10" fill="url(#sponge)" stroke="#D4AF37" stroke-opacity=".35" stroke-width=".8" />
+          <rect x="72" y="136" width="176" height="72" rx="10" fill="url(#sideShade)" />
+          <g fill="#D4AF37" opacity=".75">
+            <path d="M92 184 l5 -2 l2 4 l-5 2z" />
+            <path d="M214 190 l5 -3 l2 5 l-5 2z" />
+            <path d="M132 196 l4 -2 l2 3 l-4 2z" />
+            <path d="M190 178 l4 -2 l2 4 l-4 1z" />
+          </g>
+          <path d="M72 144 Q72 136 80 136 H240 Q248 136 248 144 V154
+                   Q237 168 226 154 Q215 168 204 154 Q193 168 182 154 Q171 168 160 154
+                   Q149 168 138 154 Q127 168 116 154 Q105 168 94 154 Q83 168 72 154 Z"
+                fill="url(#icing)" stroke="#D4AF37" stroke-opacity=".7" stroke-width=".9" />
+          <path d="M84 142 Q84 138.5 89 138.5 H228" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round" />
+          <g class="pearls" fill="#D4AF37">
+            <circle cx="83" cy="164" r="1.6" /><circle cx="105" cy="164" r="1.6" />
+            <circle cx="127" cy="164" r="1.6" /><circle cx="149" cy="164" r="1.6" />
+            <circle cx="171" cy="164" r="1.6" /><circle cx="193" cy="164" r="1.6" />
+            <circle cx="215" cy="164" r="1.6" /><circle cx="237" cy="164" r="1.6" />
+          </g>
+
+          <!-- Leaves + spider lilies -->
+          <g fill="none" stroke="#2E7D5B" stroke-width="2" stroke-linecap="round" opacity=".9">
+            <path d="M150 290 C130 294 112 290 100 280" />
+            <path d="M170 290 C190 294 208 290 220 280" />
+          </g>
+          <use href="#lily" transform="translate(160 290)" />
+          <use href="#lily" transform="translate(90 286) rotate(-14) scale(.7)" />
+          <use href="#lily" transform="translate(230 286) rotate(14) scale(.7)" />
+
+          <!-- Candlelight on the top tier -->
+          <ellipse class="candlelight" cx="160" cy="138" rx="100" ry="16" fill="url(#flameGlow)" />
+
+          <!-- Candles (local origin = candle top) -->
+          <g class="candle" transform="translate(112 106)" style="--d:0s">
+            <rect x="-4" y="0" width="8" height="31" rx="2" fill="#FAF8F5" />
+            <rect x="-4" y="8" width="8" height="3" fill="#B81D24" opacity=".85" />
+            <rect x="-2.6" y="1" width="1.2" height="29" rx=".6" fill="#fff" opacity=".5" />
+            <line class="wick" x1="0" y1="0" x2="0" y2="-6" stroke="#2a2a2a" stroke-width="1.4" stroke-linecap="round" />
+            <circle class="ember" cx="0" cy="-6" r="1.6" fill="#FF6B3D" />
+            <path class="smoke" pathLength="1" d="M0 -8 C7 -20 -7 -32 0 -44 S7 -62 0 -74" />
+            <g transform="translate(0 -6)"><g class="flame-lean"><g class="flame"><use href="#flame" /></g></g></g>
+          </g>
+
+          <g class="candle" transform="translate(136 98)" style="--d:-.4s">
+            <rect x="-4" y="0" width="8" height="39" rx="2" fill="#FAF8F5" />
+            <rect x="-4" y="9" width="8" height="3" fill="#D4AF37" opacity=".9" />
+            <rect x="-2.6" y="1" width="1.2" height="37" rx=".6" fill="#fff" opacity=".5" />
+            <line class="wick" x1="0" y1="0" x2="0" y2="-6" stroke="#2a2a2a" stroke-width="1.4" stroke-linecap="round" />
+            <circle class="ember" cx="0" cy="-6" r="1.6" fill="#FF6B3D" />
+            <path class="smoke" pathLength="1" d="M0 -8 C7 -20 -7 -32 0 -44 S7 -62 0 -74" />
+            <g transform="translate(0 -6)"><g class="flame-lean"><g class="flame"><use href="#flame" /></g></g></g>
+          </g>
+
+          <g class="candle" transform="translate(160 92)" style="--d:-.9s">
+            <rect x="-4" y="0" width="8" height="45" rx="2" fill="#FAF8F5" />
+            <rect x="-4" y="10" width="8" height="3" fill="#B81D24" opacity=".85" />
+            <rect x="-2.6" y="1" width="1.2" height="43" rx=".6" fill="#fff" opacity=".5" />
+            <line class="wick" x1="0" y1="0" x2="0" y2="-6" stroke="#2a2a2a" stroke-width="1.4" stroke-linecap="round" />
+            <circle class="ember" cx="0" cy="-6" r="1.6" fill="#FF6B3D" />
+            <path class="smoke" pathLength="1" d="M0 -8 C7 -20 -7 -32 0 -44 S7 -62 0 -74" />
+            <g transform="translate(0 -6)"><g class="flame-lean"><g class="flame"><use href="#flame" /></g></g></g>
+          </g>
+
+          <g class="candle" transform="translate(184 98)" style="--d:-.2s">
+            <rect x="-4" y="0" width="8" height="39" rx="2" fill="#FAF8F5" />
+            <rect x="-4" y="9" width="8" height="3" fill="#D4AF37" opacity=".9" />
+            <rect x="-2.6" y="1" width="1.2" height="37" rx=".6" fill="#fff" opacity=".5" />
+            <line class="wick" x1="0" y1="0" x2="0" y2="-6" stroke="#2a2a2a" stroke-width="1.4" stroke-linecap="round" />
+            <circle class="ember" cx="0" cy="-6" r="1.6" fill="#FF6B3D" />
+            <path class="smoke" pathLength="1" d="M0 -8 C7 -20 -7 -32 0 -44 S7 -62 0 -74" />
+            <g transform="translate(0 -6)"><g class="flame-lean"><g class="flame"><use href="#flame" /></g></g></g>
+          </g>
+
+          <g class="candle" transform="translate(208 106)" style="--d:-.7s">
+            <rect x="-4" y="0" width="8" height="31" rx="2" fill="#FAF8F5" />
+            <rect x="-4" y="8" width="8" height="3" fill="#B81D24" opacity=".85" />
+            <rect x="-2.6" y="1" width="1.2" height="29" rx=".6" fill="#fff" opacity=".5" />
+            <line class="wick" x1="0" y1="0" x2="0" y2="-6" stroke="#2a2a2a" stroke-width="1.4" stroke-linecap="round" />
+            <circle class="ember" cx="0" cy="-6" r="1.6" fill="#FF6B3D" />
+            <path class="smoke" pathLength="1" d="M0 -8 C7 -20 -7 -32 0 -44 S7 -62 0 -74" />
+            <g transform="translate(0 -6)"><g class="flame-lean"><g class="flame"><use href="#flame" /></g></g></g>
+          </g>
+        </svg>
+      </div>
+
+      <p id="wish" class="wish reveal" style="--rd:1.5s">Make a wish, then blow out your candles.</p>
+
+      <div class="controls reveal" style="--rd:1.7s">
+        <button id="start-btn" class="btn btn--primary" type="button">I'm ready</button>
+
+        <p id="mic-note" class="note">
+          Tap the button and allow your microphone. It's only used to hear you blow.
+          Nothing is recorded or saved.
+        </p>
+
+        <div id="status" class="status" role="status" aria-live="polite" hidden>
+          <span class="status__dot" aria-hidden="true"></span>
+          <span id="status-text">Getting ready…</span>
+        </div>
+        <div id="meter" class="meter" aria-hidden="true" hidden><div class="meter__bar"></div></div>
+
+        <button id="manual-btn" class="btn btn--ghost" type="button">Or tap here to blow them out</button>
+
+        <button id="continue-btn" class="btn btn--primary" type="button" hidden>Continue</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 2: ENVELOPE ============ -->
+    <section id="letter-screen" class="screen screen--letter" hidden>
+      <div id="petals" class="petals" aria-hidden="true"></div>
+
+      <button id="music-toggle" class="music-toggle" type="button" aria-label="Toggle music" aria-pressed="true" hidden>
+        <svg class="icon-music" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="currentColor" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+        <svg class="icon-music-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="currentColor" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+        </svg>
+      </button>
+
+      <div id="envelope-stage" class="envelope-stage">
+        <p class="letter-intro reveal" style="--rd:.2s">There's something I've been wanting to tell you…</p>
+
+        <button id="envelope" class="envelope reveal" style="--rd:.45s" type="button" aria-label="Tap to open the letter">
+          <!-- Body: back + front pocket -->
+          <svg class="envelope__body" viewBox="0 0 300 210" aria-hidden="true">
+            <defs>
+              <linearGradient id="envBack" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#E4DCCE" />
+                <stop offset="1" stop-color="#D3C9B8" />
+              </linearGradient>
+              <linearGradient id="envFront" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FFFFFF" />
+                <stop offset="1" stop-color="#EFE8DC" />
+              </linearGradient>
+              <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFFFFF" />
+                <stop offset="1" stop-color="#EDE6DA" />
+              </linearGradient>
+            </defs>
+            <rect width="300" height="210" rx="4" fill="url(#envBack)" />
+            <polygon points="0,0 300,0 150,118" fill="#C9BFAD" opacity=".7" />
+            <polygon points="0,0 150,118 300,0 300,210 0,210" fill="url(#envFront)" />
+            <path d="M0 0 L150 118 L300 0 M0 210 L150 118 L300 210" fill="none" stroke="#D4AF37" stroke-opacity=".5" stroke-width=".8" />
+            <g transform="translate(50 202) scale(.5)"><use href="#lily" /></g>
+            <g transform="translate(250 202) scale(.5)"><use href="#lily" /></g>
+            <text x="150" y="187" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="24" fill="#8C141A">For Michelle</text>
+          </svg>
+
+          <!-- Flap + wax seal (rotates open) -->
+          <span class="envelope__flap" aria-hidden="true">
+            <svg viewBox="0 0 300 118" preserveAspectRatio="none">
+              <polygon points="0,0 300,0 150,118" fill="url(#envFlap)" stroke="#D4AF37" stroke-opacity=".55" stroke-width=".9" stroke-linejoin="round" />
+              <polygon points="16,5 284,5 150,104" fill="none" stroke="#D4AF37" stroke-opacity=".22" stroke-width=".6" />
+            </svg>
+            <span id="wax-seal" class="wax-seal">
+              <svg class="wax-seal__wax" viewBox="0 0 80 80">
+                <defs>
+                  <radialGradient id="waxG" cx="40%" cy="35%" r="75%">
+                    <stop offset="0" stop-color="#D8323A" />
+                    <stop offset=".6" stop-color="#B81D24" />
+                    <stop offset="1" stop-color="#7A1017" />
+                  </radialGradient>
+                </defs>
+                <path d="M40 3 C52 2 58 8 66 12 C74 20 78 30 76 42 C77 54 70 64 62 70 C52 78 40 78 30 74 C18 70 8 62 5 50 C2 38 6 24 14 15 C22 7 30 4 40 3Z" fill="url(#waxG)" />
+                <circle cx="40" cy="40" r="25" fill="none" stroke="#D4AF37" stroke-opacity=".6" stroke-width="1.2" />
+                <text x="40" y="52" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="34" fill="#D4AF37">M</text>
+              </svg>
+              <svg class="wax-seal__crack" viewBox="0 0 80 80">
+                <path stroke="#0B0D0C" stroke-width="1.6" stroke-linecap="round" fill="none" d="M40 6 L38 26 L44 40 L36 58 L40 76 M38 26 L22 30 M44 40 L62 36 M36 58 L52 62" />
+              </svg>
+            </span>
+          </span>
+        </button>
+
+        <p class="envelope-instruction">Tap to open ♡</p>
+        <p class="letter-outro reveal" style="--rd:.7s">A letter, written just for you.</p>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 3: A LITTLE TURTLE ISLAND ============ -->
+    <section id="final-screen" class="screen screen--island" hidden aria-labelledby="island-title">
+      <header class="island-head">
+        <p class="eyebrow">a tiny surprise</p>
+        <h2 id="island-title" class="island-title">A Little Place Just for You 🐢</h2>
+        <p class="island-sub">I found a tiny island filled with some things I think you'll love.</p>
+      </header>
+
+      <div id="island" class="island">
+        <div class="island__scene">
+
+          <!-- Island artwork -->
+          <svg class="island__art" viewBox="0 0 360 540" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="isGrass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#86CE8F" /><stop offset=".55" stop-color="#55A874" /><stop offset="1" stop-color="#2F7D57" />
+              </linearGradient>
+              <radialGradient id="isPond" cx=".5" cy=".35" r=".75">
+                <stop offset="0" stop-color="#6FD0C4" /><stop offset=".6" stop-color="#2F9AA0" /><stop offset="1" stop-color="#1D6A74" />
+              </radialGradient>
+              <radialGradient id="isGlow" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#163A2B" stop-opacity=".95" /><stop offset="1" stop-color="#163A2B" stop-opacity="0" />
+              </radialGradient>
+
+              <path id="isLand" d="M180 24 C250 20 330 60 338 140 C346 220 322 250 334 320 C346 400 320 480 240 508 C170 530 80 516 40 450 C6 390 26 330 20 270 C14 200 8 130 52 80 C84 44 130 28 180 24 Z" />
+
+              <g id="isFlI">
+                <path d="M0 0 V-15" stroke="#2E7D5B" stroke-width="1.7" fill="none" stroke-linecap="round" />
+                <path d="M0 -6 q6 -6 9 -3 q-3 6 -9 3z" fill="#2E7D5B" />
+                <g fill="#FAF8F5"><circle cx="0" cy="-20.2" r="3.3" /><circle cx="4" cy="-17.3" r="3.3" /><circle cx="2.5" cy="-12.6" r="3.3" /><circle cx="-2.5" cy="-12.6" r="3.3" /><circle cx="-4" cy="-17.3" r="3.3" /></g>
+                <circle cx="0" cy="-16" r="2.3" fill="#D4AF37" />
+              </g>
+              <g id="isFlC">
+                <path d="M0 0 V-15" stroke="#2E7D5B" stroke-width="1.7" fill="none" stroke-linecap="round" />
+                <path d="M0 -6 q-6 -6 -9 -3 q3 6 9 3z" fill="#2E7D5B" />
+                <g fill="#B81D24"><circle cx="0" cy="-20.2" r="3.3" /><circle cx="4" cy="-17.3" r="3.3" /><circle cx="2.5" cy="-12.6" r="3.3" /><circle cx="-2.5" cy="-12.6" r="3.3" /><circle cx="-4" cy="-17.3" r="3.3" /></g>
+                <circle cx="0" cy="-16" r="2.3" fill="#D4AF37" />
+              </g>
+              <g id="isMush">
+                <rect x="-3" y="-7" width="6" height="8" rx="2.5" fill="#FAF8F5" />
+                <path d="M-9 -6 C-9 -16 9 -16 9 -6 Z" fill="#B81D24" />
+                <circle cx="-3.5" cy="-10" r="1.5" fill="#FAF8F5" /><circle cx="3" cy="-11" r="1.3" fill="#FAF8F5" /><circle cx="0" cy="-7.8" r="1" fill="#FAF8F5" />
+              </g>
+              <g id="isRock">
+                <path d="M-12 0 C-13 -8 -6 -13 2 -12 C10 -11 14 -5 12 0 Z" fill="#A3B8AE" />
+                <path d="M-12 0 C-12 3 12 3 12 0Z" fill="#6F877C" />
+                <path d="M-6 -8 C-3 -11 1 -11.5 3 -11" stroke="#fff" stroke-opacity=".45" fill="none" stroke-width="1.6" stroke-linecap="round" />
+              </g>
+              <path id="isTuft" d="M-5 0 Q-5 -8 -8 -11 Q-2 -8 0 0 Q1 -9 -1 -13 Q4 -8 3 0 Q6 -7 9 -9 Q6 -3 5 0Z" fill="#3E8B5F" />
+              <g id="isPad">
+                <ellipse rx="13" ry="6.5" fill="#3FA66B" />
+                <ellipse rx="13" ry="6.5" fill="none" stroke="#7FD18F" stroke-opacity=".6" stroke-width="1" />
+                <path d="M0 0 L13 -2.4 L13 2.4Z" fill="#2A8E96" />
+              </g>
+            </defs>
+
+            <!-- Glow + shadow -->
+            <ellipse cx="180" cy="290" rx="215" ry="300" fill="url(#isGlow)" opacity=".55" />
+            <ellipse cx="180" cy="534" rx="120" ry="9" fill="#000" opacity=".4" />
+
+            <!-- Land -->
+            <use href="#isLand" transform="translate(0 12)" fill="#0F291E" />
+            <use href="#isLand" fill="url(#isGrass)" stroke="#D4AF37" stroke-opacity=".4" stroke-width="1.2" />
+            <g fill="#A6E0A5" opacity=".16">
+              <ellipse cx="90" cy="150" rx="46" ry="22" /><ellipse cx="280" cy="210" rx="40" ry="18" />
+              <ellipse cx="110" cy="440" rx="50" ry="20" /><ellipse cx="260" cy="470" rx="44" ry="16" />
+            </g>
+
+            <!-- Pond -->
+            <ellipse cx="180" cy="335" rx="106" ry="73" fill="#F3EBD3" opacity=".5" />
+            <ellipse cx="180" cy="335" rx="98" ry="66" fill="#1D6A74" />
+            <ellipse cx="180" cy="333" rx="94" ry="62" fill="url(#isPond)" />
+            <path d="M112 316 C128 296 156 288 186 290" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round" />
+            <g fill="none" stroke="#FAF8F5" stroke-width="1.4">
+              <ellipse class="ripple" cx="140" cy="334" rx="30" ry="16" style="--rd:0s" />
+              <ellipse class="ripple" cx="226" cy="352" rx="30" ry="16" style="--rd:1.8s" />
+              <ellipse class="ripple" cx="196" cy="312" rx="26" ry="14" style="--rd:3.4s" />
+            </g>
+            <use href="#isPad" transform="translate(118 364)" />
+            <use href="#isPad" transform="translate(238 372)" />
+            <g transform="translate(252 316)"><use href="#isPad" /><g transform="translate(0 -2)"><use href="#isFlC" /></g></g>
+            <g fill="none" stroke="#FAF8F5" stroke-opacity=".85" stroke-width="1.1">
+              <circle class="bub" cx="140" cy="384" r="2.6" style="--bd:0s" />
+              <circle class="bub" cx="205" cy="390" r="2" style="--bd:1.5s" />
+              <circle class="bub" cx="226" cy="298" r="2.4" style="--bd:3s" />
+              <circle class="bub" cx="120" cy="322" r="1.8" style="--bd:2.2s" />
+            </g>
+
+            <!-- Grass tufts -->
+            <use href="#isTuft" x="48" y="236" /><use href="#isTuft" x="312" y="252" /><use href="#isTuft" x="84" y="196" />
+            <use href="#isTuft" x="272" y="186" /><use href="#isTuft" x="60" y="420" /><use href="#isTuft" x="304" y="410" />
+            <use href="#isTuft" x="120" y="478" /><use href="#isTuft" x="236" y="486" /><use href="#isTuft" x="150" y="206" /><use href="#isTuft" x="212" y="204" />
+
+            <!-- Rocks + mushrooms -->
+            <use href="#isRock" transform="translate(54 152)" />
+            <use href="#isRock" transform="translate(308 150) scale(.8)" />
+            <use href="#isRock" transform="translate(62 470) scale(.9)" />
+            <use href="#isRock" transform="translate(298 478)" />
+            <use href="#isMush" transform="translate(66 122) scale(1.1)" />
+            <use href="#isMush" transform="translate(84 128) scale(.72)" />
+            <use href="#isMush" transform="translate(296 404)" />
+            <use href="#isMush" transform="translate(54 362) scale(.8)" />
+
+            <!-- Spider lilies (the website's flower) -->
+            <use href="#lily" transform="translate(70 424) scale(.34)" />
+            <use href="#lily" transform="translate(292 456) scale(.34)" />
+            <use href="#lily" transform="translate(314 220) scale(.3)" />
+
+            <!-- Swaying flowers -->
+            <g transform="translate(46 300)"><g class="sway" style="--sd:-1s"><use href="#isFlI" /></g></g>
+            <g transform="translate(36 338)"><g class="sway" style="--sd:-2.4s"><use href="#isFlC" /></g></g>
+            <g transform="translate(68 178)"><g class="sway" style="--sd:-.4s"><use href="#isFlI" /></g></g>
+            <g transform="translate(98 198)"><g class="sway" style="--sd:-3s"><use href="#isFlC" /></g></g>
+            <g transform="translate(300 178)"><g class="sway" style="--sd:-1.8s"><use href="#isFlI" /></g></g>
+            <g transform="translate(268 206)"><g class="sway" style="--sd:-.9s"><use href="#isFlC" /></g></g>
+            <g transform="translate(322 300)"><g class="sway" style="--sd:-2.8s"><use href="#isFlI" /></g></g>
+            <g transform="translate(312 340)"><g class="sway" style="--sd:-1.3s"><use href="#isFlC" /></g></g>
+            <g transform="translate(120 222)"><g class="sway" style="--sd:-3.4s"><use href="#isFlI" /></g></g>
+            <g transform="translate(250 226)"><g class="sway" style="--sd:-2s"><use href="#isFlI" /></g></g>
+            <g transform="translate(100 442)"><g class="sway" style="--sd:-.6s"><use href="#isFlC" /></g></g>
+            <g transform="translate(262 444)"><g class="sway" style="--sd:-2.2s"><use href="#isFlI" /></g></g>
+            <g transform="translate(280 374) scale(.9)"><g class="sway" style="--sd:-1.6s"><use href="#isFlC" /></g></g>
+            <g transform="translate(60 394) scale(.9)"><g class="sway" style="--sd:-3.2s"><use href="#isFlI" /></g></g>
+          </svg>
+
+          <!-- Butterflies -->
+          <div id="island-fx" class="island__fx" aria-hidden="true">
+            <span class="bfly" style="--top:30%;--dur:27s;--delay:3s">
+              <svg viewBox="0 0 24 20"><g class="wings"><ellipse cx="7" cy="7" rx="6" ry="5" fill="#D4AF37" /><ellipse cx="17" cy="7" rx="6" ry="5" fill="#D4AF37" /><ellipse cx="8" cy="14" rx="4" ry="3.6" fill="#B81D24" /><ellipse cx="16" cy="14" rx="4" ry="3.6" fill="#B81D24" /></g><rect x="11.2" y="4" width="1.6" height="13" rx=".8" fill="#16201B" /></svg>
+            </span>
+            <span class="bfly" style="--top:62%;--dur:33s;--delay:14s">
+              <svg viewBox="0 0 24 20"><g class="wings"><ellipse cx="7" cy="7" rx="6" ry="5" fill="#FAF8F5" /><ellipse cx="17" cy="7" rx="6" ry="5" fill="#FAF8F5" /><ellipse cx="8" cy="14" rx="4" ry="3.6" fill="#A3B8AE" /><ellipse cx="16" cy="14" rx="4" ry="3.6" fill="#A3B8AE" /></g><rect x="11.2" y="4" width="1.6" height="13" rx=".8" fill="#16201B" /></svg>
+            </span>
+          </div>
+
+          <!-- Main turtle -->
+          <div class="spot spot--hero" style="--x:50%;--y:25%;--w:37%">
+            <p id="hero-bubble" class="bubble"><span id="bubble-text">Hi! Welcome to my little island!</span></p>
+            <button id="hero-turtle" class="tt tt--hero" type="button" aria-label="Tap the welcome turtle" style="--bd:.3s"><span class="tt__flip"></span></button>
+          </div>
+
+          <!-- Turtle 1: baby -->
+          <div class="spot" style="--x:26%;--y:47.5%;--w:24%;--ed:1.3s">
+            <button class="tt tt--wander" type="button" data-turtle="baby" aria-label="Open: A Little Dose of Cuteness"
+                    style="--dx:15%;--dur:23s;--delay:-4s;--bd:.2s"><span class="tt__flip"></span></button>
+          </div>
+          <!-- Turtle 2: explorer -->
+          <div class="spot" style="--x:74%;--y:48.5%;--w:25%;--ed:1.5s">
+            <button class="tt tt--wander" type="button" data-turtle="explorer" aria-label="Open: The Tiny Explorer"
+                    style="--dx:14%;--dur:27s;--delay:-13s;--bd:1.1s"><span class="tt__flip"></span></button>
+          </div>
+          <!-- Turtle 3: swimming -->
+          <div class="spot" style="--x:50%;--y:62.8%;--w:27%;--ed:1.7s">
+            <button class="tt tt--wander tt--swim" type="button" data-turtle="sea" aria-label="Open: Under the Sea"
+                    style="--dx:32%;--dur:19s;--delay:-7s;--bd:2s"><span class="tt__flip"></span></button>
+          </div>
+          <!-- Turtle 4: special -->
+          <div class="spot spot--special" style="--x:50%;--y:83.5%;--w:28%;--ed:1.9s">
+            <button class="tt tt--wander" type="button" data-turtle="special" aria-label="Open: A Special Little Surprise"
+                    style="--dx:40%;--dur:30s;--delay:-20s;--bd:.8s"><span class="tt__flip"></span></button>
+          </div>
+        </div>
+      </div>
+
+      <p id="island-hint" class="island-hint">Tap a turtle to see what it's hiding</p>
+
+      <footer class="island-end">
+        <p class="island-end__line">I hope this little place made you smile.</p>
+        <p class="island-end__sub">There's still more waiting for you...</p>
+        <button id="island-continue" class="btn btn--gold" type="button">Continue</button>
+      </footer>
+    </section>
+
+        <!-- ============ SCREEN 4: EVERY SECOND OF YOU ============ -->
+    <section id="page4-screen" class="screen screen--cosmos" hidden aria-labelledby="p4-title">
+
+      <header class="p4-hero">
+        <div class="moon-wrap" aria-hidden="true"><div class="moon"></div></div>
+        <h2 id="p4-title" class="p4-title">Every Second of You</h2>
+        <p class="p4-sub">The world became a little brighter when you arrived.</p>
+      </header>
+
+      <section class="p4-counter" aria-labelledby="p4-label">
+        <p id="p4-label" class="p4-label">You have been here for</p>
+        <div id="p4-total" class="p4-total" aria-hidden="true"></div>
+        <p class="p4-total-cap">beautiful seconds <span class="p4-heart" aria-hidden="true">♡</span><span class="p4-ast" aria-hidden="true">*</span></p>
+        <p id="p4-sr" class="sr-only"></p>
+
+        <div class="p4-units">
+          <div class="unit unit--years" style="--i:0"><span id="u-years" class="unit__num" aria-hidden="true"></span><span class="unit__lab">Years</span></div>
+          <div class="unit" style="--i:1"><span id="u-days" class="unit__num" aria-hidden="true"></span><span class="unit__lab">Days</span></div>
+          <div class="unit" style="--i:2"><span id="u-hours" class="unit__num" aria-hidden="true"></span><span class="unit__lab">Hours</span></div>
+          <div class="unit" style="--i:3"><span id="u-minutes" class="unit__num" aria-hidden="true"></span><span class="unit__lab">Minutes</span></div>
+          <div class="unit unit--sec" style="--i:4"><span id="u-seconds" class="unit__num" aria-hidden="true"></span><span class="unit__lab">Seconds</span></div>
+        </div>
+
+        <p class="p4-approx"><span aria-hidden="true">*</span> Counted from midnight at the start of that day. I don't know the exact moment you arrived, so this is a loving approximation.</p>
+      </section>
+
+      <section class="p4-sec rv" aria-labelledby="p4-local-title">
+        <div class="p4-card">
+          <h3 id="p4-local-title" class="p4-local-title">Right now, where you are...</h3>
+          <p id="p4-time" class="p4-time">--:--:--</p>
+          <p id="p4-ldate" class="p4-ldate">&nbsp;</p>
+          <p id="p4-zone" class="p4-zone">&nbsp;</p>
+        </div>
+      </section>
+
+      <section class="p4-sec rv" aria-label="Your birthday">
+        <div id="p4-ring" class="p4-ring" aria-hidden="true"></div>
+        <span class="p4-rule" aria-hidden="true"></span>
+        <p id="p4-date" class="p4-date">December 8, 2008</p>
+        <p class="p4-note">Your story began on this beautiful day.</p>
+        <p class="p4-eighteen">eighteen years of you</p>
+      </section>
+
+      <section class="p4-sec p4-love rv" aria-label="A message">
+        <span class="p4-orn" aria-hidden="true">✦</span>
+        <p class="p4-quote">And out of all the seconds in this world, I'm <span class="gold">grateful</span> I get to spend some of mine with you.</p>
+        <span class="p4-line" aria-hidden="true"></span>
+      </section>
+
+      <footer class="p4-sec p4-foot rv">
+        <button id="p4-continue" class="btn btn--gold" type="button">Continue! →</button>
+      </footer>
+    </section>
+        <!-- ============ SCREEN 5: THE FINAL BLOOM ============ -->
+    <section id="page5-screen" class="screen screen--bloom" hidden aria-labelledby="bloom-title">
+      <div class="bloom__cloud bloom__cloud--a" aria-hidden="true"></div>
+      <div class="bloom__cloud bloom__cloud--b" aria-hidden="true"></div>
+      <div id="bloom-rays" class="bloom__rays" aria-hidden="true"></div>
+      <div id="bloom-aura" class="bloom__aura" aria-hidden="true"></div>
+      <canvas id="bloom-canvas" class="bloom__canvas" aria-hidden="true"></canvas>
+      <div class="bloom__mist" aria-hidden="true"></div>
+      <h2 id="bloom-title" class="bloom__title">Happy birthday <span class="bloom__heart" aria-hidden="true">❤️</span></h2>
+    </section>
+
+        <!-- ============ TURTLE CARD (video / message) ============ -->
+    <div id="card-overlay" class="card-overlay" hidden aria-hidden="true">
+      <article id="card" class="tcard" role="dialog" aria-modal="true" aria-labelledby="card-title" tabindex="-1">
+        <button id="card-close" class="tcard__close" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" /></svg>
+        </button>
+        <div id="card-media" class="tcard__media"></div>
+        <div class="tcard__text">
+          <p id="card-eyebrow" class="tcard__eyebrow"></p>
+          <h3 id="card-title" class="tcard__title"></h3>
+          <p id="card-caption" class="tcard__caption"></p>
+          <p id="card-sign" class="tcard__sign" hidden></p>
+        </div>
+        <div id="card-actions" class="tcard__actions"></div>
+      </article>
+    </div>
+
+    <!-- ============ LETTER OVERLAY (outside the envelope so it is truly viewport-fixed) ============ -->
+    <div id="letter-overlay" class="letter-overlay" hidden aria-hidden="true">
+      <article id="letter" class="letter" role="dialog" aria-modal="true" aria-label="A letter for Michelle" tabindex="-1">
+        <svg class="letter__ornament" viewBox="-50 -64 100 70" aria-hidden="true"><use href="#lily" /></svg>
+
+        <div id="letter-scroll" class="letter__scroll">
+          <div id="letter-body" class="letter__body" aria-hidden="true"></div>
+          <p id="letter-sr" class="sr-only"></p>
+        </div>
+
+        <div class="letter__footer">
+          <button id="skip-btn" class="skip-btn" type="button" hidden>Read everything</button>
+          <div id="letter-continue" class="letter-continue" hidden>
+            <p class="letter-final">There's still more waiting for you…</p>
+            <button id="continue-to-page3" class="btn btn--emerald" type="button">Continue</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
